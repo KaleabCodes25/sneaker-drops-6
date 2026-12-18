@@ -4,7 +4,10 @@ import com.pluralsight.sneakerdrops.models.Sneaker;
 import com.pluralsight.sneakerdrops.repository.SneakerRepository;
 import org.springframework.stereotype.Service;
 
+import java.math.BigDecimal;
 import java.util.List;
+
+import static java.util.Locale.filter;
 
 // Holds the work on sneakers, so the controller only deals with requests and answers.
 // The list is still kept in memory: the Sneaker class now makes the table, and reading rows comes next.
@@ -27,10 +30,14 @@ public class SneakerService {
 
     }
 
-    public List<Sneaker> search(String brand){
+    public List<Sneaker> search(String brand, BigDecimal minPrice,BigDecimal maxPrice,Boolean limited) {
         List<Sneaker> sneakers = sneakerRepository.findAll();
         return sneakers.stream()
-                .filter(sneaker -> brand == null || sneaker.getBrand().equalsIgnoreCase(brand)).toList();
+                .filter(sneaker -> brand == null || sneaker.getBrand().equalsIgnoreCase(brand))
+                .filter(sneaker -> minPrice == null || sneaker.getPrice().compareTo(minPrice) >= 0)
+                .filter(sneaker -> maxPrice == null || sneaker.getPrice().compareTo(maxPrice) <= 0)
+                .filter(sneaker -> limited == null || sneaker.isLimitedEdition())
+                .toList();
     }
 
     public Sneaker create(Sneaker sneaker) {
